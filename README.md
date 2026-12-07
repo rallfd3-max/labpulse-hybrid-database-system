@@ -54,3 +54,9 @@ React、TypeScript、Vite、Ant Design、ECharts；Python、FastAPI、SQLAlchemy
 - [高级模块验收清单](docs/design/ADVANCED_MODULES_ACCEPTANCE.md)
 
 这两页是正式必做模块，不是可选扩展。使用 LabPulse 自有品牌和视觉，不复制第三方品牌；数据和图表必须来自后端。
+
+### 高级模块页面预览
+
+![智能维修运营中心](docs/design/screens/maintenance-operations-center.svg)
+
+![智能设备资产健康分析](docs/design/screens/asset-health-overview.svg)
