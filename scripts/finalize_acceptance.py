@@ -30,7 +30,9 @@ def main():
         and pw["stats"]["unexpected"] == 0
         and pw["stats"]["skipped"] == 0
     )
-    fresh = json.loads((evidence / "fresh-install.json").read_text(encoding="utf-8-sig"))
+    fresh = json.loads(
+        (evidence / "fresh-install.json").read_text(encoding="utf-8-sig")
+    )
     assert fresh["result"] == "PASS"
     fault = json.loads(
         (evidence / "fault-injection.json").read_text(encoding="utf-8-sig")
@@ -162,4 +164,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

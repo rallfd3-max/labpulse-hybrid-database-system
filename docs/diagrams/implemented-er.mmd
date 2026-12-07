@@ -1,0 +1,28 @@
+erDiagram
+    USERS ||--o| TECHNICIAN_PROFILES : profile
+    USERS ||--o{ RESERVATIONS : reserves
+    LABORATORIES ||--o{ EQUIPMENT : contains
+    EQUIPMENT ||--o{ RESERVATIONS : booked
+    EQUIPMENT ||--o{ MAINTENANCE_TICKETS : serviced
+    USERS o|--o{ MAINTENANCE_TICKETS : assigned
+    MAINTENANCE_TICKETS ||--o{ MAINTENANCE_TICKET_EVENTS : history
+    USERS o|--o{ MAINTENANCE_TICKET_EVENTS : acts
+    SPARE_PARTS ||--|| SPARE_PART_STOCK : balance
+    SPARE_PARTS ||--o{ SPARE_PART_TRANSACTIONS : ledger
+    USERS ||--o{ SPARE_PART_TRANSACTIONS : records
+    MAINTENANCE_TICKETS o|--o{ SPARE_PART_TRANSACTIONS : material
+    MAINTENANCE_TICKETS ||--o{ MAINTENANCE_TICKET_PARTS : consumes
+    SPARE_PARTS ||--o{ MAINTENANCE_TICKET_PARTS : item
+    SPARE_PARTS ||--o{ PURCHASE_REQUESTS : requested
+    USERS ||--o{ PURCHASE_REQUESTS : requests
+    USERS o|--o{ PURCHASE_REQUESTS : approves
+    USERS ||--o{ AUDIT_LOGS : audits
+    OUTBOX_EVENTS {
+        string id PK
+        string event_type
+        string aggregate_id
+        json payload
+        string status
+        int attempts
+        datetime next_attempt_at
+    }

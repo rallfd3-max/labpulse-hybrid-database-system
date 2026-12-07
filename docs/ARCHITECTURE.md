@@ -1,5 +1,7 @@
 # 系统架构设计
 
+实现补充：[完整关系图源码](diagrams/implemented-er.mmd)、[已实现业务流](diagrams/implemented-flows.mmd)。Outbox 的 aggregate_id 为多种业务聚合的逻辑标识，不伪装成跨库外键；Mongo 告警与 SQL 工单通过 source_alert_id 幂等关联。
+
 ## 架构概览
 采用分层单体后端 + 独立 Worker/Simulator，避免课程项目引入不必要的微服务复杂度，同时保持模块边界。
 
