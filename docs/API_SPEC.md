@@ -68,3 +68,31 @@ Base path：/api/v1。JSON 请求/响应；时间使用 ISO-8601 UTC；认证接
 - POST /admin/simulator/mode（ADMIN，切换指定设备正常/异常模式）
 
 所有写接口必须校验身份、权限、输入、状态转换和幂等规则。生成 OpenAPI 文档和可复现请求示例。
+
+## 高级维修运营中心
+- GET /maintenance/operations/summary?range=7d|30d|90d
+- GET /maintenance/technicians?availability=
+- GET /maintenance/technicians/{id}/activity
+- PATCH /maintenance/technicians/{id}/presence
+- GET /maintenance/board
+- POST /maintenance/tickets/{id}/transition（含 target_status、expected_version）
+
+## 备件库存
+- GET/POST /inventory/parts
+- GET/PATCH /inventory/parts/{id}
+- GET /inventory/low-stock
+- GET /inventory/transactions?part_id=&ticket_id=
+- POST /inventory/transactions（RECEIPT/ISSUE/RETURN/ADJUSTMENT）
+- POST /inventory/purchase-requests；GET /inventory/purchase-requests
+- POST /inventory/purchase-requests/{id}/approve
+- POST /inventory/purchase-requests/{id}/receive
+
+## 资产健康与诊断
+- GET /equipment/{id}/health-overview
+- GET /equipment/{id}/diagnostics
+- GET /equipment/{id}/sensor-trends?from=&to=&interval=
+- GET /equipment/{id}/service-history
+- GET /equipment/{id}/alarms
+- POST /diagnostics/{id}/review
+
+所有接口必须有 RBAC、输入校验、分页、UTC 时间、统一错误响应和审计。库存写接口必须防重复提交；状态转换需 expected_version 防止并发覆盖。内部采购申请不代表真实供应商订单。

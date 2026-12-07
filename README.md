@@ -45,3 +45,12 @@ React、TypeScript、Vite、Ant Design、ECharts；Python、FastAPI、SQLAlchemy
 ## 课程设计边界
 
 遥测由模拟器生成；健康评分为可解释规则模型，不声称经过真实工业数据训练；不连接真实校园设备。最终报告和测试结果必须来自实际运行，不能将设计原型写成系统截图。
+
+## 高级运维与设备健康模块（新增，必做）
+
+- [维修运营中心 SVG](docs/design/screens/maintenance-operations-center.svg)：技术人员活动、生产力分析、工单 Kanban、备件库存。
+- [资产健康分析 SVG](docs/design/screens/asset-health-overview.svg)：异常指数、设备健康、部件振动、告警趋势、传感器趋势、根因辅助分析。
+- [高级模块完整规格](docs/ADVANCED_MODULES.md)
+- [高级模块验收清单](docs/design/ADVANCED_MODULES_ACCEPTANCE.md)
+
+这两页是正式必做模块，不是可选扩展。使用 LabPulse 自有品牌和视觉，不复制第三方品牌；数据和图表必须来自后端。

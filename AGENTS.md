@@ -52,3 +52,6 @@
 
 ## 最终交付
 源码、迁移、Docker Compose、seed、设备模拟器、Worker、自动化测试、架构/模型图、课程报告、测试结果、答辩脚本和 README。
+
+## 高级模块强制规范
+Codex 开发前必须阅读 docs/ADVANCED_MODULES.md 和 docs/design/ADVANCED_MODULES_ACCEPTANCE.md。必须实现 /maintenance-center 和 /equipment/:id/health 两个独立业务页面及其后端闭环。不得将其并入旧工单/监控页而省略独立信息架构。库存必须有事务流水且禁止负数；维修人员活动和 KPI 必须由持久化事件计算；诊断建议必须可解释并标注需人工确认。新增页面 SVG 只作视觉参考，禁止图片替代交互。

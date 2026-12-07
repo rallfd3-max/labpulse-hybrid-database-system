@@ -37,3 +37,23 @@ Open/In Progress/Resolved 等 KPI；表格含工单号、设备、问题、负�
 
 ## 通用要求
 所有页面有加载、空、错误和无权限状态；图表 API 驱动；按钮有真实行为；关键交互有组件测试和 Playwright 测试；页面完成情况写入 EXECUTION_LOG.md。
+
+## 高级页面 A：维修运营中心（必做）
+- 参考：screens/maintenance-operations-center.svg；路由：/maintenance-center。
+- 深色工业运维主题，保留 LabPulse 导航和全局组件。
+- 上方技术人员活动卡：姓名、专业、在岗状态、当前任务、响应时间、工作进度。
+- 中部维修生产力分析：平均响应/修复时间、完成工单、紧急 SLA、时间范围筛选。
+- 工单 Kanban：New、Assigned、In Progress、Verify；拖动后调用状态转换 API，服务端拒绝时恢复原位。
+- 备件库存：SKU、可用/预留数量、最低库存、低库存提示、领料/退回、内部采购申请。
+- 底部 KPI：活动工单、可用维修人员、维修中设备、紧急告警、平均响应、低库存备件。
+- 不得显示未经真实训练校准的 AI Accuracy。
+
+## 高级页面 B：智能资产健康分析（必做）
+- 参考：screens/asset-health-overview.svg；路由：/equipment/:id/health。
+- 设备档案和标签页：Overview、Service History、Metrics、Reports、Location、Smart Rules、Alarms；每个标签有真实行为。
+- 展示 General Anomaly Index（高值更异常）和 Device Health（高值更健康），避免混淆。
+- 显示 Motor Drive、Gearbox High-Speed、Gearbox Low-Speed 传感器指标，按各自单位显示。
+- 告警集成区展示严重程度、阈值、时间、处理状态和关联工单。
+- Alarm Trend 与 Sensor Trend 均来自 API；不同单位分轴/分图。
+- Root Cause Analysis 展示规则建议、数据证据、规则版本和“需维修人员确认”。
+- Processing Status 展示接入、标准化、异常评估、告警同步阶段。

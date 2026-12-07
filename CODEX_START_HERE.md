@@ -107,3 +107,12 @@ Phase 9：逐条最终验收，未通过项继续修复和复测。
 可运行前后端、三数据库真实协同、Docker Compose、迁移/seed、模拟器/Worker、API 文档、自动化测试和实测性能结果、架构/ER/时序图、完整课程报告、部署指南、答辩脚本和 FINAL_ACCEPTANCE.md。
 
 最终回复必须区分已完成、未完成、通过、失败、环境限制和需用户提供事项，不得伪造成功。
+
+## 12. 新增的两个高级模块（强制实现）
+完整阅读 docs/ADVANCED_MODULES.md 和 docs/design/ADVANCED_MODULES_ACCEPTANCE.md。
+- 新增 /maintenance-center：技术人员活动中心、维修生产力分析、NEW/ASSIGNED/IN_PROGRESS/VERIFY 工单看板、备件库存/流水/低库存/内部采购申请、运营 KPI。
+- 新增 /equipment/:id/health：资产档案、异常指数、健康/Severity、Motor Drive 与 Gearbox 高速/低速振动、多传感器趋势、告警与工单集成、根因辅助分析、处理状态。
+- 必须参照 docs/design/screens/maintenance-operations-center.svg 和 asset-health-overview.svg 实现真实 React 页面。不能将 SVG 当网页或用静态图片替代交互。
+- 新模块必须完成 API、数据库迁移、RBAC、seed、组件测试、集成测试和 Playwright E2E；不能只加静态卡片。
+- 根因分析为规则驱动辅助建议，必须标注需人工确认；禁止虚构 AI 准确率。
+- 备件库存使用 PostgreSQL 事务和追加式流水，禁止负库存；采购按钮只创建内部采购申请。
