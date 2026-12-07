@@ -31,3 +31,6 @@ Thumbs.db
 data/
 logs/
 *.log
+artifacts/
+artifacts-*
+*.tsbuildinfo

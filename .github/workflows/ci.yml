@@ -1,0 +1,55 @@
+name: LabPulse checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_PASSWORD: local-test-only, POSTGRES_USER: labpulse, POSTGRES_DB: labpulse}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U labpulse" --health-interval 5s --health-retries 20
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      POSTGRES_PASSWORD: local-test-only
+      JWT_SECRET: ci-only-test-secret-minimum-thirty-two-characters
+      SIMULATOR_API_KEY: ci-only-simulator-key
+      DEMO_PASSWORD: CI-Teaching-Password!
+      DATABASE_URL: postgresql+psycopg://labpulse:local-test-only@localhost:5432/labpulse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install --require-hashes -r backend/requirements.lock
+      - run: python -m pytest -q --junitxml=../docs/evidence/pytest-ci.xml
+        working-directory: backend
+      - run: npm ci && npm test && npm run build && npm audit
+        working-directory: frontend
+      - run: |
+          python -m alembic upgrade head
+          python -m app.seed
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/labpulse-api.log 2>&1 &
+          python -m app.worker > /tmp/labpulse-worker.log 2>&1 &
+        working-directory: backend
+      - run: |
+          printf 'DEMO_PASSWORD=%s\nSIMULATOR_API_KEY=%s\n' "$DEMO_PASSWORD" "$SIMULATOR_API_KEY" > ../.env
+          npm run dev > /tmp/labpulse-web.log 2>&1 &
+          npx playwright install --with-deps chromium
+          npx playwright test
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-evidence
+          path: |
+            docs/evidence
+            frontend/playwright-report
