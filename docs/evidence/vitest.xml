@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="0" errors="0" time="3.1424498">
+    <testsuite name="src/components.test.tsx" timestamp="2026-12-07T08:52:29.438Z" hostname="RALLmiao" tests="6" failures="0" errors="0" skipped="0" time="3.1424498">
+        <testcase classname="src/components.test.tsx" name="resource states &gt; renders loading without exposing stale content" time="0.1005779">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="resource states &gt; shows permissions and retry action" time="0.2104523">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="resource states &gt; empty chart does not invent a curve" time="0.0515746">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="resource states &gt; has textual status in addition to color" time="0.0372593">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="real action form &gt; validates required fields and submits values" time="1.7365193">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="real action form &gt; keeps dialog and exposes API failure" time="1.0038702">
+        </testcase>
+    </testsuite>
+</testsuites>

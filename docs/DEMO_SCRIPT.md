@@ -27,6 +27,8 @@ Docker Compose 服务 healthy；seed 包含三种角色、至少 10 台设备和
 ## 失败预案
 准备可重置的 seed 数据。若模拟器暂时不可用，可展示已持久化的 DEMO 数据并明确说明；不能把静态截图冒充实时系统。
 
+实际操作补充：先 `docker compose --profile demo up -d simulator`，管理员进入设备健康页的“模拟器模式”选择异常；观察 202→Outbox→告警和工单。指派后使用 technician 登录领料和提交 VERIFY，切回 admin 审核 RESOLVED/CLOSED。随后将模拟器切回正常，等待新数据验证恢复。若同设备有多条告警工单，需全部关闭后才恢复可用。
+
 ## 8. 高级维修运营中心（约 1.5 分钟）
 进入 /maintenance-center，展示维修人员当前任务、在岗状态、响应时间；切换工单看板状态；查看平均响应/修复时间和 SLA 指标；打开备件库存，演示低库存提醒、工单领料流水和内部采购申请。说明所有库存变动都由 PostgreSQL 事务记录，不能负库存。
 

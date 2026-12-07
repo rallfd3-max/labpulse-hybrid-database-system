@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-07T08:31:32.923582+00:00",
+  "scope": "local DEMO Docker deployment only",
+  "redis_outage": {
+    "dashboard_status": 200,
+    "ready": {
+      "postgres": "UP",
+      "mongo": "UP",
+      "redis": "DOWN"
+    },
+    "cache": "MISS"
+  },
+  "mongo_outage": {
+    "accepted": {
+      "accepted": 1,
+      "duplicates": 0,
+      "processing": "QUEUED",
+      "source": "SIMULATED"
+    },
+    "outbox_status": "FAILED",
+    "attempts": 1,
+    "has_error": true
+  },
+  "recovered": {
+    "all_dependencies_up": true,
+    "queued_event_persisted_in_mongo": true
+  }
+}

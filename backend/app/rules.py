@@ -99,7 +99,7 @@ def evaluate(metrics, rated_power, config=None):
                     "component": s["component"],
                     "metric_name": s["metric"],
                     "observed_value": v,
-                    "threshold_value": w,
+                    "threshold_value": c if d >= 1 else w,
                     "unit": s["unit"],
                     "severity": "CRITICAL" if d >= 1 else "WARNING",
                 }

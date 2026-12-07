@@ -165,10 +165,14 @@ test("预约→异常→自动工单→指派→领料→维修→审核关闭�
   });
   await logout(page);
   await login(page, "technician");
+  await page
+    .locator(".lane-ASSIGNED .work-card")
+    .filter({ hasText: ticket.title })
+    .dragTo(page.locator(".lane-IN_PROGRESS"));
+  await expect(
+    page.locator(".lane-IN_PROGRESS").getByText(ticket.title),
+  ).toBeVisible();
   await page.goto("/maintenance/" + ticket.id);
-  await page.getByRole("button", { name: "流转至 IN_PROGRESS" }).click();
-  await page.getByLabel("处理说明 / 维修结果").fill("开始检查");
-  await save(page);
   await expect(
     page.getByText("IN_PROGRESS", { exact: true }).first(),
   ).toBeVisible();
@@ -268,6 +272,7 @@ test("学生直接访问高级页面被保护；设备搜索和移动布局可�
     page.getByRole("row").filter({ hasText: "LP-0001" }),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("aside nav .anticon").first()).toBeVisible();
   await page.screenshot({
     path: "../docs/evidence/mobile-equipment.png",
     fullPage: true,

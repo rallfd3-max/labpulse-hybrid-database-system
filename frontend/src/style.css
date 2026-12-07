@@ -871,3 +871,6 @@ footer span {
 .week-day:last-child {
   border-right: 0;
 }
+.shell aside nav .anticon {
+  display: inline-flex !important;
+}

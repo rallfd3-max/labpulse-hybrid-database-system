@@ -2,6 +2,24 @@
 
 Base path：/api/v1。JSON 请求/响应；时间使用 ISO-8601 UTC；认证接口外使用 Bearer Token。分页默认 page=1、page_size=20，最大 100。
 
+## 实现补充
+
+运行时完整 OpenAPI：`http://localhost:8000/docs`（导出见 `docs/evidence/openapi.json`）。遥测入口使用独立 X-API-Key，返回 202/QUEUED，accepted 与 duplicates 为实际计数；批大小 1–1000。历史趋势 page_size 最大1000，列表通常最大100；部分小型字典/团队/库存接口返回带 pagination 的完整集合。
+
+新增：PUT `/equipment/{id}/rules`（管理员，含 sensors/硬阈值配置，Outbox 同步 Mongo）；POST `/admin/simulator/{id}/normal|anomaly`（管理员）；GET `/admin/outbox` 和 POST `/admin/outbox/{id}/replay`。公开注册默认关闭，由管理员创建角色。
+
+工单统一使用 POST `/maintenance/tickets/{id}/transition`，请求含 target_status、expected_version、可选 assignee_id、note、fault_cause。ASSIGNED/RESOLVED/CLOSED 需要管理员；VERIFY 要求维修结果与故障原因。库存写入必须 Idempotency-Key；RESERVE/RELEASE/ISSUE/RETURN 要关联工单。采购 approve/receive 仅内部流程，重复收货返回409。
+
+示例（TOKEN、KEY 为占位符）：
+
+```http
+POST /api/v1/maintenance/tickets/TICKET_ID/transition
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{"target_status":"ASSIGNED","expected_version":1,"assignee_id":"TECHNICIAN_ID","note":"检查冷却系统"}
+```
+
 ## 统一响应
 列表：{ "data": [], "pagination": { "page": 1, "page_size": 20, "total": 0 } }
 错误：{ "error": { "code": "RESERVATION_CONFLICT", "message": "Selected time slot is unavailable", "details": {} }, "request_id": "..." }

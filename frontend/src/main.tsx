@@ -248,6 +248,8 @@ function Shell() {
                 <NavLink
                   key={path}
                   to={path}
+                  aria-label={label}
+                  title={label}
                   className={({ isActive }) => (isActive ? "active" : "")}
                 >
                   <Icon />

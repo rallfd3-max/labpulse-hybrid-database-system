@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-07T09:09:11.850918+00:00",
+  "postgres_version": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "migration": "003",
+  "equipment_count": 29,
+  "work_order_count": 35,
+  "stock_ledger_count": 35,
+  "audit_count": 197,
+  "outbox_statuses": {
+    "DELIVERED": 3986,
+    "PENDING": 29
+  },
+  "reservation_constraint": "EXCLUDE USING gist (equipment_id WITH =, tstzrange(start_at, end_at, '[)'::text) WITH &&) WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'ACTIVE'::character varying])::text[])))",
+  "mongo_version": "7.0.48",
+  "telemetry_count": 13960,
+  "telemetry_sources": [
+    {
+      "_id": "SIMULATED",
+      "count": 13960
+    }
+  ],
+  "mongo_indexes": {
+    "telemetry_events": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "event_id_1": {
+        "v": 2,
+        "key": [
+          [
+            "event_id",
+            1
+          ]
+        ],
+        "unique": true
+      },
+      "equipment_id_1_timestamp_-1": {
+        "v": 2,
+        "key": [
+          [
+            "equipment_id",
+            1
+          ],
+          [
+            "timestamp",
+            -1
+          ]
+        ]
+      }
+    },
+    "equipment_profiles": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "equipment_id_1": {
+        "v": 2,
+        "key": [
+          [
+            "equipment_id",
+            1
+          ]
+        ],
+        "unique": true
+      }
+    },
+    "alert_events": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "alert_id_1": {
+        "v": 2,
+        "key": [
+          [
+            "alert_id",
+            1
+          ]
+        ],
+        "unique": true
+      },
+      "status_1_severity_1_created_at_-1": {
+        "v": 2,
+        "key": [
+          [
+            "status",
+            1
+          ],
+          [
+            "severity",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      },
+      "equipment_id_1_created_at_-1": {
+        "v": 2,
+        "key": [
+          [
+            "equipment_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      },
+      "dedup_key_1": {
+        "v": 2,
+        "key": [
+          [
+            "dedup_key",
+            1
+          ]
+        ],
+        "unique": true,
+        "partialFilterExpression": {
+          "active": true
+        }
+      }
+    },
+    "diagnostic_events": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "diagnostic_id_1": {
+        "v": 2,
+        "key": [
+          [
+            "diagnostic_id",
+            1
+          ]
+        ],
+        "unique": true
+      }
+    }
+  },
+  "simulated_seed_devices": 10
+}

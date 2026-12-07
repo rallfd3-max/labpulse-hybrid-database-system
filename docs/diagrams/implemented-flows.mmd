@@ -1,0 +1,14 @@
+flowchart LR
+  S[SIMULATED devices] --> A[FastAPI ingest / 202]
+  A --> PG[(PostgreSQL Outbox)]
+  PG --> W[Worker / retry / dead letter]
+  W --> M[(Mongo telemetry + alerts + diagnostics)]
+  W --> T[SQL work order + immutable events]
+  T --> Assign[Admin assignment]
+  Assign --> Repair[Technician repair + SQL inventory ledger]
+  Repair --> Verify[Admin verify + close]
+  Verify --> PG
+  W --> R[(Redis snapshots + cache + rankings)]
+  M --> UI[React asset health]
+  T --> Ops[React maintenance center]
+  R --> UI

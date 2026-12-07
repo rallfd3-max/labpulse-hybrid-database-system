@@ -269,7 +269,15 @@ def users(
 ):
     return paginate(
         db,
-        select(User).where(User.username.ilike(f"%{q}%")).order_by(User.created_at),
+        select(User)
+        .where(
+            or_(
+                User.username.ilike(f"%{q}%"),
+                User.email.ilike(f"%{q}%"),
+                User.display_name.ilike(f"%{q}%"),
+            )
+        )
+        .order_by(User.created_at.desc()),
         page,
         page_size,
     )

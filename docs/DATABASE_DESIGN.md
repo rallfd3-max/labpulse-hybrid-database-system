@@ -1,5 +1,11 @@
 # 混合数据库设计
 
+## 2026-12-07 实际迁移
+
+`backend/migrations/versions/001_initial.py` 建业务表、btree_gist 排斥约束、不可变库存/维修事件触发器；`002_audit.py` 建业务审计。工单实现状态为 NEW、ASSIGNED、IN_PROGRESS、VERIFY、RESOLVED、CLOSED（以本实现覆盖下文早期 OPEN 命名）。库存单 MAIN 库位采用 spare_part_id 主键；预留通过 RESERVE/RELEASE 流水记录，工单净领用量保存在 maintenance_ticket_parts。SQL 模型以 backend/app/models.py 为准。
+
+遥测入口先写 SQL Outbox（event_id 前缀作为唯一主键），Worker 再幂等投递 Mongo。TELEMETRY、EQUIPMENT_CREATED、RULE_CONFIG、TICKET_CLOSED 均可重试。SQL 业务写入及审计同事务；告警→工单唯一 source_alert_id，跨库为最终一致性。详见 ADR-004。
+
 ## 1. 数据所有权
 - PostgreSQL：业务事实来源。
 - MongoDB：遥测、动态设备配置、异常事件事实来源。

@@ -898,7 +898,17 @@ export function Alerts() {
   );
 }
 export function AdminPage({ type }: { type: "labs" | "users" }) {
-  const r = useResource("/" + type);
+  const [page, setPage] = useState(1),
+    [q, setQ] = useState("");
+  React.useEffect(() => {
+    setPage(1);
+    setQ("");
+  }, [type]);
+  const r = useResource(
+    type === "users"
+      ? `/users?page=${page}&page_size=10&q=${encodeURIComponent(q)}`
+      : "/labs",
+  );
   const action = useAction(r.reload);
   const fields = type === "labs" ? labFields : userFields;
   return (
@@ -916,16 +926,54 @@ export function AdminPage({ type }: { type: "labs" | "users" }) {
             fields={fields}
             onSubmit={async (v) => {
               await post("/" + type, v);
-              r.reload();
+              const next = type === "users" ? v.username : v.name;
+              if (type === "labs" || (next === q && page === 1))
+                await r.reload();
+              setQ(next);
+              setPage(1);
             }}
           />
         }
       />
       <Card>
+        <Input.Search
+          aria-label="搜索管理记录"
+          placeholder={
+            type === "users"
+              ? "搜索用户名、邮箱、姓名"
+              : "搜索实验室、楼栋、房间"
+          }
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+          onSearch={setQ}
+          style={{ maxWidth: 380, marginBottom: 20 }}
+        />
         <State resource={r}>
           <Table
             rowKey="id"
-            dataSource={r.data?.data}
+            dataSource={
+              type === "users"
+                ? r.data?.data
+                : r.data?.data.filter((l: any) =>
+                    [l.name, l.building, l.room]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(q.toLowerCase()),
+                  )
+            }
+            pagination={
+              type === "users"
+                ? {
+                    current: page,
+                    pageSize: 10,
+                    total: r.data?.pagination.total,
+                    onChange: setPage,
+                  }
+                : undefined
+            }
             columns={[
               ...(type === "labs"
                 ? [
