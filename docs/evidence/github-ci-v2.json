@@ -1,0 +1,14 @@
+{
+  "workflow_runs": [
+    {
+      "id": 47803857461,
+      "name": "LabPulse checks",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 3,
+      "jobs_url": "https://api.github.com/repos/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47803857461/jobs",
+      "logs_url": "https://api.github.com/repos/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47803857461/logs",
+      "workflow_id": 443916041
+    }
+  ]
+}
