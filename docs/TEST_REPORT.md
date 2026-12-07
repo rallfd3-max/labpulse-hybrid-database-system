@@ -2,6 +2,8 @@
 
 ## 环境
 
+远程 GitHub Actions 也已通过：代码 `42c22ee`，[运行 #2](https://github.com/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47787901747)，包含 Pytest、Vitest、构建、审计、迁移/seed 和 Playwright。后续纯文档提交不重复触发软件测试，详见 CI_STATUS.md。
+
 Windows，AMD Ryzen 7 7840H（16 逻辑线程），约 39.2 GiB 内存；Node 22.17.0，Python 3.12.13，Docker 29.7.2。容器使用 PostgreSQL 16、MongoDB 7、Redis 7。前端由 Nginx 服务，API/Worker 为独立容器。全部身份、设备与遥测为本地教学数据。
 
 ## 规则与真实数据库测试

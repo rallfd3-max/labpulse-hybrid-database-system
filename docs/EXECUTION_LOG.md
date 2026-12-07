@@ -1,5 +1,11 @@
 # Codex 执行日志
 
+## 2026-12-07 GitHub 与最终交付检查
+- main 已推送实现提交 9073cb2、验收修复 bedb4f0、交付整理 42c22ee。
+- GitHub Actions #1 / #2 均 completed / success，最新代码 CI 证据见 CI_STATUS.md 和 evidence/github-ci.json。
+- 本机 API、前端、三数据库、Worker 与 simulator 均运行；模拟器日志确认 SIMULATED 批量上报202，无伪装硬件。
+- `git archive` 生成完整源码压缩包，检查包含迁移、锁文件、Compose、报告和源码，排除 .env/密钥/依赖目录。最终包以交付时的 Git HEAD 为准。
+
 ## 2026-12-07 Phase 6–9 实现、回归与交付
 - Phase 6：学生预约/审批→异常→自动工单→管理员指派→维修员看板拖动开始/领料/提交 VERIFY→管理员 RESOLVED/CLOSED→告警解决→正常新遥测恢复健康；内部采购审批收货有真实流水。
 - Phase 7：Pytest 本地 33 passed（0 跳过），Docker Linux 33 passed；Vitest 6 passed；Playwright Chromium 3 passed，JSON/XML 原始结果在 docs/evidence。20 并发预约 1 成功/19 冲突，20 非重叠预约全部成功；并发库存不超卖，同幂等键不重复入库。

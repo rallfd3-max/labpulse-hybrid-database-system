@@ -190,7 +190,7 @@
 ## 未完成、范围限制与用户事项
 
 - 真实课程成员姓名和分工仍需本人填写，未虚构专业团队成员。
-- 远程 GitHub Actions 的运行结果另行记录；本文件的通过数量来自本地和 Docker 实测。
+- 远程 GitHub Actions 代码提交 `42c22ee` 已通过，[成功运行 #2](https://github.com/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47787901747)，详见 [CI_STATUS.md](CI_STATUS.md)；本文件测试数量来自本地和 Docker 实测。
 - 没有真实硬件、校园 SSO、公网 TLS 或供应商下单；教学模拟和内部采购与其明确区分。
 - 单 MAIN 库位；图表模块按需加载后仍约 377 KB gzip，首次登录入口约 257 KB gzip；没有执行长时间稳定性、Firefox 或 Safari 测试。
 - 当前无已知失败的本地自动化用例。
