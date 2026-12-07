@@ -14,3 +14,6 @@
 | 9 最终验收 | 逐条核对清单 | FINAL_ACCEPTANCE 完成 |
 
 执行规则：每阶段先检查仓库和依赖；实现后运行测试；失败先修复再进入下一阶段；记录阻塞、环境限制和未完成项。Codex 应自主持续推进，不要求用户每阶段重新粘贴提示词。
+
+## 高级模块实施补充（强制）
+在 Phase 2–4 同步实现 technician_profiles、maintenance_ticket_events、备件库存表、Mongo 多传感器配置与 diagnostic_events、对应 API 和缓存失效；Phase 5 必须新增 /maintenance-center 和 /equipment/:id/health 两个完整页面；Phase 6–7 增加库存并发、工单状态版本、异常指数、根因证据和两个 Playwright E2E。不得将高级模块降级为可选项。

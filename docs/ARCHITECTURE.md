@@ -41,3 +41,10 @@ Docker Compose 至少包含 frontend、api、worker、postgres、mongo、redis�
 
 ## 安全
 认证 token、密码哈希、RBAC、CORS 白名单、输入校验、限流、密钥环境变量化。模拟器使用独立 API Key。
+
+## 高级模块的数据流
+### 维修运营中心
+PostgreSQL maintenance_ticket_events + maintenance_tickets → KPI 聚合服务 → Redis 短 TTL 缓存 → React 图表/看板。技术人员档案和状态保存在 PostgreSQL。备件库存、领料、退回和采购申请均由 PostgreSQL 事务及追加式流水管理；不能由 Redis 保存库存余额事实。
+
+### 资产健康分析
+MongoDB telemetry_events/sensor_readings → 规则评分器 → diagnostic_events + alert_events → Outbox/Worker 与 PostgreSQL 工单关联 → Redis 最新健康快照 → React 资产健康页面。异常指数与健康分方向相反。根因建议只作为可解释规则提示，需要维修人员确认。

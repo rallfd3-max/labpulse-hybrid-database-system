@@ -19,3 +19,11 @@
 
 ## 使用约束
 SVG 是原创设计参考资产，可在项目中展示和修改；不能作为最终页面或运行截图。实际页面必须用 React/CSS 组件、ECharts 和真实 API。最终报告中的系统截图必须在实际运行后重新截取。
+
+## 新增高级页面原型
+| 文件 | 内容 | 页面 |
+|---|---|---|
+| screens/maintenance-operations-center.svg | 技术人员活动、维修生产力、工单看板、备件库存 | /maintenance-center |
+| screens/asset-health-overview.svg | 资产档案、异常指数、健康度、部件振动、告警趋势、根因分析 | /equipment/:id/health |
+
+这两张原型基于用户提供的两张参考截图重新绘制，使用 LabPulse 品牌；不复制第三方品牌或商标。

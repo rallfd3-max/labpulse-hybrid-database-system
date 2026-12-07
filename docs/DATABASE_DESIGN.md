@@ -83,3 +83,30 @@ PostgreSQL 为 reservations(equipment_id,start_at,end_at,status)、equipment(lab
 
 ## 7. 一致性边界
 预约由 PostgreSQL 单库事务保证；告警到工单由 Worker 幂等写入；Outbox 至少一次投递；Redis 缓存可丢失并重建。每个失败窗口都必须有日志、重试次数、最后错误和人工重放方式。
+
+## 8. 高级运维中心与资产诊断数据模型
+详细规格见 docs/ADVANCED_MODULES.md。以下表/集合为强制扩展：
+
+### PostgreSQL
+- technician_profiles：user_id PK/FK、specialties JSONB、certifications JSONB、availability_status、shift_start/end、site_label。
+- maintenance_ticket_events：ticket_id FK、actor_id FK、event_type、from_status、to_status、note、created_at；追加式审计记录。
+- maintenance_tickets 增加 first_response_at、verify_at、sla_due_at、version；状态增加 VERIFY。
+- spare_parts：sku UNIQUE、name、category、unit、minimum_stock、reorder_quantity、active。
+- spare_part_stock：spare_part_id FK、location_code、quantity_on_hand、reserved_quantity；(spare_part_id,location_code) UNIQUE；数量非负。
+- spare_part_transactions：spare_part_id、ticket_id、actor_id、RECEIPT/ISSUE/RETURN/ADJUSTMENT、quantity、note、created_at；只追加不覆盖。
+- maintenance_ticket_parts：ticket_id、spare_part_id、quantity、unit_cost_snapshot、RESERVED/ISSUED/RETURNED。
+- purchase_requests：spare_part_id、quantity、requested_by、approved_by、DRAFT/PENDING/APPROVED/ORDERED/RECEIVED/CANCELLED 和时间字段。
+库存余额更新与流水插入必须同一事务；并发领料需行锁或原子条件更新，禁止负库存。
+
+### MongoDB
+- equipment_profiles 增加 components/sensors 配置：sensor_code、component、metric、unit、direction、baseline、warning_threshold、critical_threshold、weight、sample_rate。
+- telemetry_events 增加 sensor_readings 数组：sensor_code、component、metric、value、unit、timestamp、quality。
+- 新增 diagnostic_events：diagnostic_id、equipment_id、telemetry_window、anomaly_index、health_score、severity、findings、suggested_causes、rule_version、generated_at、review_status、reviewed_by。
+- alert_events 增加 component、sensor_code、ticket_id、acknowledged_at、resolved_at、sync_status。
+
+### Redis
+- maintenance:operations:summary:{range}、maintenance:board、asset:{id}:health-snapshot、inventory:low-stock。
+- 全部需 TTL、主动失效和事实库回源；Redis 不是库存或工单事实来源。
+
+### 异常指数
+异常指数 0–100，越高代表越异常。每个传感器根据 direction、baseline、warning_threshold、critical_threshold 和 weight 计算归一化偏离度 d_i∈[0,1]，再计算 weighted mean ×100。超过 critical 得 1；低值异常按方向反算。无有效传感器时返回无数据，不伪造分值。规则版本必须持久化。异常指数与现有健康分方向相反，UI 必须明确标注。
