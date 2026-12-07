@@ -18,7 +18,7 @@ def sample(eq, tick, anomaly=False):
         "equipment_id": eq.id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "temperature": 88 if anomaly else 48 + 6 * math.sin(tick / 15),
-        "power": 1300 if anomaly else 650 + 80 * math.sin(tick / 9),
+        "power": eq.rated_power * (1.3 if anomaly else 0.5 + 0.08 * math.sin(tick / 9)),
         "vibration": vibration,
         "runtime_hours": 100 + tick / 720,
         "source": "SIMULATED",

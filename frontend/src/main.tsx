@@ -74,7 +74,13 @@ const MaintenanceCenter = lazy(() =>
 const AssetHealth = lazy(() =>
   import("./operations").then((m) => ({ default: m.AssetHealth })),
 );
+const Analytics = lazy(() => import("./Analytics"));
 import "./style.css";
+import "./experience-v2.css";
+import zhCN from "antd/locale/zh_CN";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+dayjs.locale("zh-cn");
 
 const Auth = createContext<any>(null);
 export const useAuth = () => useContext(Auth);
@@ -336,6 +342,7 @@ function Root() {
       }}
     >
       <ConfigProvider
+        locale={zhCN}
         theme={{ token: { colorPrimary: "#3976e8", borderRadius: 10 } }}
       >
         <AntApp>
@@ -372,10 +379,7 @@ function Root() {
                   <Route element={<Guard roles={["ADMIN"]} />}>
                     <Route path="/labs" element={<AdminPage type="labs" />} />
                     <Route path="/users" element={<AdminPage type="users" />} />
-                    <Route
-                      path="/analytics"
-                      element={<Dashboard analytics />}
-                    />
+                    <Route path="/analytics" element={<Analytics />} />
                   </Route>
                   <Route
                     path="*"

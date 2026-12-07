@@ -63,6 +63,10 @@ class Equipment(Record, Base):
     manufacturer: Mapped[str] = mapped_column(String(120), default="")
     model: Mapped[str] = mapped_column(String(120), default="")
     serial_number: Mapped[str] = mapped_column(String(120), default="")
+    student_access: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default="true"
+    )
+    usage_notes: Mapped[str] = mapped_column(Text, default="", server_default="")
     status: Mapped[str] = mapped_column(String(30), default="AVAILABLE", index=True)
     rated_power: Mapped[float] = mapped_column(Float, default=1000)
     health_score: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -91,6 +95,10 @@ class Reservation(Record, Base):
     status: Mapped[str] = mapped_column(String(20), default="PENDING")
     purpose: Mapped[str] = mapped_column(Text)
     idempotency_key: Mapped[str] = mapped_column(String(120))
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    source: Mapped[str] = mapped_column(
+        String(16), default="USER", server_default="USER"
+    )
     __table_args__ = (
         CheckConstraint("start_at < end_at"),
         UniqueConstraint("user_id", "idempotency_key"),

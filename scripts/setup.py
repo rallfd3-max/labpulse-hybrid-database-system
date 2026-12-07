@@ -23,4 +23,9 @@ subprocess.run(
     cwd=root,
     check=True,
 )
+subprocess.run(
+    ["docker", "compose", "exec", "-T", "api", "python", "-m", "app.catalog_seed"],
+    cwd=root,
+    check=True,
+)
 print("LabPulse: http://localhost:5173 | API: http://localhost:8000/docs")

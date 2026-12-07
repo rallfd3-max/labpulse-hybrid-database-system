@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="6" failures="0" errors="0" time="3.1424498">
-    <testsuite name="src/components.test.tsx" timestamp="2026-12-07T08:52:29.438Z" hostname="RALLmiao" tests="6" failures="0" errors="0" skipped="0" time="3.1424498">
-        <testcase classname="src/components.test.tsx" name="resource states &gt; renders loading without exposing stale content" time="0.1005779">
+<testsuites name="vitest tests" tests="9" failures="0" errors="0" time="8.1223839">
+    <testsuite name="src/components.test.tsx" timestamp="2026-12-07T10:30:33.653Z" hostname="RALLmiao" tests="9" failures="0" errors="0" skipped="0" time="8.1223839">
+        <testcase classname="src/components.test.tsx" name="resource states &gt; renders loading without exposing stale content" time="0.1919873">
         </testcase>
-        <testcase classname="src/components.test.tsx" name="resource states &gt; shows permissions and retry action" time="0.2104523">
+        <testcase classname="src/components.test.tsx" name="resource states &gt; shows permissions and retry action" time="0.3793934">
         </testcase>
-        <testcase classname="src/components.test.tsx" name="resource states &gt; empty chart does not invent a curve" time="0.0515746">
+        <testcase classname="src/components.test.tsx" name="resource states &gt; empty chart does not invent a curve" time="0.0996774">
         </testcase>
-        <testcase classname="src/components.test.tsx" name="resource states &gt; has textual status in addition to color" time="0.0372593">
+        <testcase classname="src/components.test.tsx" name="resource states &gt; has textual status in addition to color" time="0.0619752">
         </testcase>
-        <testcase classname="src/components.test.tsx" name="real action form &gt; validates required fields and submits values" time="1.7365193">
+        <testcase classname="src/components.test.tsx" name="停用操作反馈 &gt; 业务拒绝时保留弹窗和原因，重试成功后刷新" time="0.6254974">
         </testcase>
-        <testcase classname="src/components.test.tsx" name="real action form &gt; keeps dialog and exposes API failure" time="1.0038702">
+        <testcase classname="src/components.test.tsx" name="停用操作反馈 &gt; 已停用状态不重复提交" time="0.0647285">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="停用操作反馈 &gt; 拖动触发的受控表单可直接显示必填项" time="2.192625">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="real action form &gt; validates required fields and submits values" time="2.7507216">
+        </testcase>
+        <testcase classname="src/components.test.tsx" name="real action form &gt; keeps dialog and exposes API failure" time="1.7510765">
         </testcase>
     </testsuite>
 </testsuites>

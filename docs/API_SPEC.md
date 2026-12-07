@@ -114,3 +114,14 @@ Content-Type: application/json
 - POST /diagnostics/{id}/review
 
 所有接口必须有 RBAC、输入校验、分页、UTC 时间、统一错误响应和审计。库存写接口必须防重复提交；状态转换需 expected_version 防止并发覆盖。内部采购申请不代表真实供应商订单。
+
+## V2 教学资源、预约改期与分析
+
+- GET /equipment：新增 category、bookable、student_only；学生只能查看 student_access=true 的设备，搜索覆盖名称/编号/分类。
+- EquipmentInput：student_access（默认 true）、usage_notes（最多 2000 字）。停用按钮与编辑为 DISABLED 均校验尚未结束的有效预约，冲突返回 409 和中文原因。
+- GET /catalog/metadata：已认证用户；开放资源、可预约数量、实验室和分类统计。
+- GET /equipment/{id}/availability：本人/管理员得到可编辑预约的 id、version、purpose；其他人仅看到匿名占用时段。
+- PATCH /reservations/{id}：Booking 字段加 expected_version；仅管理员或预约本人学生。设备不可变，仅未来 PENDING/APPROVED 预约可改；学生改期重回 PENDING。设备行锁协调停用与申请，预约行锁和版本防覆盖；PostgreSQL 排斥约束阻止重叠，409 后原预约保留。
+- GET /analytics/overview?range=7d|30d|90d&lab_id=&include_test=false：仅 ADMIN。返回 summary/previous/deltas、每日预约、热力图、实验室对比、设备排行、健康/异常/维修趋势、遥测与估算能耗及统计口径。默认排除 E2E-/UI- 资产，所有图表来自持久数据。
+
+Reservation 增加 version（默认 1）和 source（USER/DEMO）。迁移版本 004；catalog_seed 幂等添加教学设备和 DEMO 历史，不覆盖已有名称、状态或配置。

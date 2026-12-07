@@ -16,6 +16,7 @@ import {
   Timeline,
 } from "antd";
 import { useAuth } from "./main";
+import WorkOrderBoard from "./WorkOrderBoard";
 import { api, patch, post, date, fmt } from "./api";
 import {
   useResource,
@@ -284,107 +285,12 @@ export function MaintenanceCenter() {
         </h2>
         <span className="muted">支持拖动至下一状态 · 版本冲突会拒绝并提示</span>
       </section>
-      <State resource={board}>
-        <div className="kanban">
-          {states.map((status, i) => (
-            <div
-              key={status}
-              className={"lane lane-" + status}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const t = board.data?.data.find(
-                  (x: any) => x.id === e.dataTransfer.getData("ticket"),
-                );
-                if (!t) return;
-                if (["ASSIGNED", "VERIFY"].includes(status)) {
-                  action(async () => {
-                    throw new Error("此状态需要指派或维修记录，请使用卡片操作");
-                  });
-                  return;
-                }
-                action(() => transition(t, status));
-              }}
-            >
-              <div className="lane-title">
-                <i />
-                {status}
-                <span>
-                  {board.data?.data.filter((t: any) => t.status === status)
-                    .length || 0}
-                </span>
-              </div>
-              {board.data?.data
-                .filter((t: any) => t.status === status)
-                .map((t: any) => (
-                  <article
-                    className="work-card"
-                    draggable
-                    key={t.id}
-                    onDragStart={(e) => e.dataTransfer.setData("ticket", t.id)}
-                  >
-                    <div className="work-card-top">
-                      <small>WO-{t.id.slice(0, 8)}</small>
-                      <Status value={t.severity} />
-                    </div>
-                    <Link to={"/maintenance/" + t.id}>
-                      <h3>{t.title}</h3>
-                    </Link>
-                    <p className="muted small">
-                      {t.description || "手动维修任务"}
-                    </p>
-                    <div className="muted small">
-                      {date(t.created_at)} · v{t.version}
-                    </div>
-                    <div className="work-actions">
-                      {status === "NEW" && user.role === "ADMIN" ? (
-                        <ActionForm
-                          title="指派任务"
-                          fields={assignFields}
-                          onSubmit={(v) => transition(t, "ASSIGNED", v)}
-                        />
-                      ) : status === "IN_PROGRESS" ? (
-                        <ActionForm
-                          title="提交维修验证"
-                          fields={[
-                            {
-                              name: "note",
-                              label: "维修结果与解决方案",
-                              type: "textarea",
-                            },
-                            { name: "fault_cause", label: "故障原因" },
-                          ]}
-                          onSubmit={(v) => transition(t, "VERIFY", v)}
-                        />
-                      ) : (
-                        status !== "CLOSED" &&
-                        (user.role === "ADMIN" ||
-                          !["VERIFY", "RESOLVED"].includes(status)) && (
-                          <Button
-                            size="small"
-                            onClick={() =>
-                              action(() => transition(t, states[i + 1]))
-                            }
-                          >
-                            {status === "VERIFY"
-                              ? "审核解决"
-                              : status === "RESOLVED"
-                                ? "审核关闭"
-                                : "开始维修"}{" "}
-                            →
-                          </Button>
-                        )
-                      )}
-                    </div>
-                  </article>
-                ))}
-              {!board.data?.data.some((t: any) => t.status === status) && (
-                <div className="lane-empty">暂无工单</div>
-              )}
-            </div>
-          ))}
-        </div>
-      </State>
+      <WorkOrderBoard
+        resource={board}
+        people={people.data?.data || []}
+        user={user}
+        onChanged={reload}
+      />
       <Card
         title="Inventory & Spare Parts · 备件与内部采购"
         extra={

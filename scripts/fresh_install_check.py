@@ -73,6 +73,7 @@ def main():
     try:
         run("up", "-d")
         run("exec", "-T", "api", "python", "-m", "app.seed")
+        run("exec", "-T", "api", "python", "-m", "app.catalog_seed")
         with httpx.Client(
             base_url="http://127.0.0.1:18001/api/v1", trust_env=False, timeout=15
         ) as c:
@@ -85,10 +86,11 @@ def main():
             assert login.status_code == 200, login.text
             h = {"Authorization": "Bearer " + login.json()["access_token"]}
             eq = c.get("/equipment", headers=h).json()
-            assert eq["pagination"]["total"] == 10
+            assert eq["pagination"]["total"] == 38
+            original = c.get("/equipment?q=LP-0001", headers=h).json()["data"][0]
             history = c.get(
                 "/equipment/"
-                + eq["data"][0]["id"]
+                + original["id"]
                 + "/telemetry/history?page_size=1000",
                 headers=h,
             )
@@ -101,7 +103,8 @@ def main():
             result.update(
                 ready=ready.json(),
                 login_status=login.status_code,
-                equipment_count=10,
+                equipment_count=38,
+                teaching_catalog_count=28,
                 telemetry_per_seed_device=1000,
                 frontend_status=web.status_code,
                 result="PASS",

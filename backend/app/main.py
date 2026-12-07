@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
-from sqlalchemy import select, func, or_, text
+from sqlalchemy import select, func, or_, text, case
 from sqlalchemy.exc import IntegrityError, OperationalError
 from pymongo.errors import PyMongoError
 from redis.exceptions import RedisError
@@ -146,12 +146,15 @@ async def validation_error(request, exc):
 
 @app.exception_handler(IntegrityError)
 async def integrity_error(request, exc):
+    reservation_conflict = getattr(exc.orig, "sqlstate", None) == "23P01"
     return JSONResponse(
         status_code=409,
         content={
             "error": {
-                "code": "CONFLICT",
-                "message": "数据冲突：唯一键、预约时间或业务约束不满足",
+                "code": "RESERVATION_CONFLICT" if reservation_conflict else "CONFLICT",
+                "message": "该时段已被占用，请选择其他时间。原预约保持不变。"
+                if reservation_conflict
+                else "数据冲突：唯一键或业务约束不满足",
                 "details": {},
             },
             "request_id": request.state.request_id,
@@ -343,21 +346,43 @@ def equipment(
     lab_id: str | None = None,
     status: str | None = None,
     min_health: float = 0,
+    category: str | None = None,
+    bookable: bool = False,
+    student_only: bool = False,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     u=Depends(current),
     db=Depends(session),
 ):
     stmt = select(Equipment).where(
-        or_(Equipment.name.ilike(f"%{q}%"), Equipment.asset_code.ilike(f"%{q}%"))
+        or_(
+            Equipment.name.ilike(f"%{q}%"),
+            Equipment.asset_code.ilike(f"%{q}%"),
+            Equipment.category.ilike(f"%{q}%"),
+        )
     )
+    if u.role == "STUDENT" or student_only:
+        stmt = stmt.where(Equipment.student_access == True)
+    if category:
+        stmt = stmt.where(Equipment.category == category)
+    if bookable:
+        stmt = stmt.join(Lab).where(
+            Lab.is_active == True, Equipment.status.in_(["AVAILABLE", "IN_USE"])
+        )
     if lab_id:
         stmt = stmt.where(Equipment.lab_id == lab_id)
     if status:
         stmt = stmt.where(Equipment.status == status)
     if min_health:
         stmt = stmt.where(Equipment.health_score >= min_health)
-    return paginate(db, stmt.order_by(Equipment.asset_code), page, page_size)
+    return paginate(
+        db,
+        stmt.order_by(
+            case((Equipment.asset_code.like("EDU-%"), 0), else_=1), Equipment.asset_code
+        ),
+        page,
+        page_size,
+    )
 
 
 @app.post(P + "/equipment", status_code=201)
@@ -381,6 +406,8 @@ def create_equipment(body: EquipmentInput, u=Depends(admin), db=Depends(session)
 @app.get(P + "/equipment/{id}")
 def equipment_detail(id: str, u=Depends(current), db=Depends(session)):
     eq = get(db, Equipment, id)
+    if u.role == "STUDENT" and not eq.student_access:
+        raise HTTPException(403, "该设备未向学生开放")
     return {**encode(eq), "lab": encode(get(db, Lab, eq.lab_id))}
 
 
@@ -392,14 +419,14 @@ def update_equipment(
     if not obj:
         raise HTTPException(404, "Equipment not found")
     get(db, Lab, body.lab_id)
+    if body.status == "DISABLED":
+        ensure_equipment_can_disable(db, id)
     for k, v in body.model_dump().items():
         setattr(obj, k, v)
     return commit(db, obj)
 
 
-@app.delete(P + "/equipment/{id}")
-def delete_equipment(id: str, u=Depends(admin), db=Depends(session)):
-    obj = get(db, Equipment, id)
+def ensure_equipment_can_disable(db: Session, id: str):
     if db.scalar(
         select(func.count())
         .select_from(Reservation)
@@ -409,7 +436,17 @@ def delete_equipment(id: str, u=Depends(admin), db=Depends(session)):
             Reservation.end_at > now(),
         )
     ):
-        raise HTTPException(409, "Equipment has active reservations")
+        raise HTTPException(
+            409, "设备有尚未结束的有效预约，请先取消或完成这些预约，再停用设备。"
+        )
+
+
+@app.delete(P + "/equipment/{id}")
+def delete_equipment(id: str, u=Depends(admin), db=Depends(session)):
+    obj = db.scalar(select(Equipment).where(Equipment.id == id).with_for_update())
+    if not obj:
+        raise HTTPException(404, "Equipment not found")
+    ensure_equipment_can_disable(db, id)
     obj.status = "DISABLED"
     return commit(db, obj)
 
@@ -437,7 +474,22 @@ def availability(
     )
     return {
         "occupied": [
-            {"start_at": r.start_at, "end_at": r.end_at, "status": r.status}
+            {
+                "start_at": r.start_at,
+                "end_at": r.end_at,
+                "status": r.status,
+                "can_edit": u.role == "ADMIN" or r.user_id == u.id,
+                **(
+                    {
+                        "id": r.id,
+                        "version": r.version,
+                        "purpose": r.purpose,
+                        "equipment_id": r.equipment_id,
+                    }
+                    if u.role == "ADMIN" or r.user_id == u.id
+                    else {}
+                ),
+            }
             for r in db.scalars(stmt)
         ]
     }
@@ -458,7 +510,12 @@ def reservations(
         stmt = stmt.where(Reservation.user_id == u.id)
     if equipment_id:
         stmt = stmt.where(Reservation.equipment_id == equipment_id)
-    return paginate(db, stmt.order_by(Reservation.start_at.desc()), page, page_size)
+    return paginate(
+        db,
+        stmt.order_by(Reservation.start_at.desc(), Reservation.created_at.desc()),
+        page,
+        page_size,
+    )
 
 
 @app.post(P + "/reservations", status_code=201)
@@ -498,23 +555,9 @@ def book_equipment(body, key, u, db):
         if any(getattr(old, k) != v for k, v in body.model_dump().items()):
             raise HTTPException(409, "Idempotency key reused")
         return encode(old)
-    if eq.status not in ("AVAILABLE", "IN_USE"):
-        raise HTTPException(409, "Device is not available")
-    if body.start_at < now():
-        raise HTTPException(422, "Reservation must start in the future")
-    lab = get(db, Lab, eq.lab_id)
-    if not lab.is_active:
-        raise HTTPException(409, "Laboratory inactive")
-    hours = lab.opening_hours
-    tz = ZoneInfo(hours.get("timezone", "Asia/Shanghai"))
-    start = body.start_at.astimezone(tz)
-    end = body.end_at.astimezone(tz)
-    if (
-        start.date() != end.date()
-        or start.strftime("%H:%M") < hours["start"]
-        or end.strftime("%H:%M") > hours["end"]
-    ):
-        raise HTTPException(422, "Outside laboratory opening hours")
+    from .reservation_service import validate_booking
+
+    validate_booking(db, eq, body, u)
     obj = Reservation(**body.model_dump(), user_id=u.id, idempotency_key=key)
     db.add(obj)
     return commit(db, obj)
@@ -546,6 +589,7 @@ def reservation_action(id: str, action: str, u=Depends(current), db=Depends(sess
     if action == "cancel" and u.role != "ADMIN" and obj.start_at <= now():
         raise HTTPException(409, "Already started")
     obj.status = targets[action]
+    obj.version += 1
     return commit(db, obj)
 
 
@@ -1309,3 +1353,11 @@ def simulator_mode(
 from .extended import router as extended_router
 
 app.include_router(extended_router)
+
+from .analytics import router as analytics_router
+
+app.include_router(analytics_router)
+
+from .catalog import router as catalog_router
+
+app.include_router(catalog_router)

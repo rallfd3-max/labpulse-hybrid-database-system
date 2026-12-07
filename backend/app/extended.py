@@ -5,12 +5,48 @@ from sqlalchemy import select, func
 from .db import session, mongo, cache
 from .models import *
 from .schemas import Transition, ProfileEdit, UserCreate, UserEdit
-from .schemas import TechnicianEdit
+from .schemas import TechnicianEdit, BookingMove
 from .security import current, staff, admin
 from .services import get, ticket_access, transition
 from .main import encode, page_result, dashboard, operations, ticket_transition, P
 
 router = APIRouter(prefix=P)
+
+
+@router.patch("/reservations/{id}")
+def move_reservation(
+    id: str, body: BookingMove, u=Depends(current), db=Depends(session)
+):
+    from .reservation_service import validate_booking
+
+    eq = db.scalar(
+        select(Equipment).where(Equipment.id == body.equipment_id).with_for_update()
+    )
+    if not eq:
+        raise HTTPException(404, "设备不存在")
+    obj = db.scalar(select(Reservation).where(Reservation.id == id).with_for_update())
+    if not obj:
+        raise HTTPException(404, "预约不存在")
+    if u.role != "ADMIN" and (u.role != "STUDENT" or obj.user_id != u.id):
+        raise HTTPException(403, "只能调整本人的预约")
+    if obj.equipment_id != eq.id:
+        raise HTTPException(422, "改期不能更换设备")
+    if obj.version != body.expected_version:
+        raise HTTPException(409, "预约已被更新，请刷新后重试")
+    if obj.status not in ("PENDING", "APPROVED") or obj.start_at <= now():
+        raise HTTPException(409, "只能调整尚未开始的有效预约")
+    validate_booking(db, eq, body, u)
+    obj.start_at = body.start_at
+    obj.end_at = body.end_at
+    obj.purpose = body.purpose
+    obj.version += 1
+    if u.role == "STUDENT":
+        obj.status = "PENDING"
+    db.commit()
+    from .db import invalidate
+
+    invalidate()
+    return encode(obj)
 
 
 @router.patch("/maintenance/technicians/{id}")

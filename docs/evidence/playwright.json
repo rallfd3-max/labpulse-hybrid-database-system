@@ -89,6 +89,116 @@
   },
   "suites": [
     {
+      "title": "improvements-v2.spec.ts",
+      "file": "improvements-v2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "V2 工单手柄拖动指派、拖入验证表单、非法流转保持原位",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9014,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T10:42:15.971Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "daa290816f424e60ce0d-87f30bcc9497f7964bba",
+          "file": "improvements-v2.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "V2 预约网格拖选、本人预约改期、冲突留在确认弹窗",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6089,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T10:42:25.379Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "daa290816f424e60ce0d-9d5a62f0169d1a52c66a",
+          "file": "improvements-v2.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "V2 停用成功和阻止原因、独立分析范围与 CSV、学生教学目录",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6528,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T10:42:31.493Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "daa290816f424e60ce0d-c8d0b62c4e9147c165d0",
+          "file": "improvements-v2.spec.ts",
+          "line": 202,
+          "column": 1
+        }
+      ]
+    },
+    {
       "title": "labpulse.spec.ts",
       "file": "labpulse.spec.ts",
       "column": 0,
@@ -110,12 +220,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15721,
+                  "duration": 20082,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-07T09:08:59.041Z",
+                  "startTime": "2026-12-07T10:42:38.076Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -144,12 +254,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1346,
+                  "duration": 1535,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-07T09:09:15.208Z",
+                  "startTime": "2026-12-07T10:42:58.179Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -178,12 +288,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8821,
+                  "duration": 9201,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-07T09:09:16.570Z",
+                  "startTime": "2026-12-07T10:42:59.735Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -193,7 +303,7 @@
           ],
           "id": "fc3cf30bf03441581cbe-52073605a0b58d52261c",
           "file": "labpulse.spec.ts",
-          "line": 283,
+          "line": 284,
           "column": 1
         }
       ]
@@ -201,9 +311,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-07T09:08:57.787Z",
-    "duration": 28741.459000000003,
-    "expected": 3,
+    "startTime": "2026-12-07T10:42:14.943Z",
+    "duration": 56302.5,
+    "expected": 6,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

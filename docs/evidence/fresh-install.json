@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-07T08:49:46.264185+00:00",
+  "timestamp": "2026-12-07T10:40:23.725040+00:00",
   "project": "labpulse-acceptance",
   "isolated_volumes": true,
   "ready": {
@@ -8,7 +8,8 @@
     "redis": "UP"
   },
   "login_status": 200,
-  "equipment_count": 10,
+  "equipment_count": 38,
+  "teaching_catalog_count": 28,
   "telemetry_per_seed_device": 1000,
   "frontend_status": 200,
   "result": "PASS"

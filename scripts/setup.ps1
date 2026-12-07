@@ -10,3 +10,4 @@ if (!(Test-Path -LiteralPath '.env')) {
 docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { throw 'Compose startup failed' }
 docker compose exec api python -m app.seed
+docker compose exec api python -m app.catalog_seed

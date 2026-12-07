@@ -8,6 +8,8 @@ LabPulse 面向高校实验室，提供设备档案、共享预约、设备遥�
 
 已实现 React/TypeScript 前端、FastAPI API、Alembic 迁移、PostgreSQL/MongoDB/Redis、Outbox Worker、教学模拟器及测试。实现与验收证据见 [最终验收](docs/FINAL_ACCEPTANCE.md)，原始 SVG 继续作为设计依据。
 
+V2 增加工单/预约双拖拽、持久化停用反馈、独立数据分析工作台、学生教学设备目录。改进内容和验收见 [V2 改进文档](docs/IMPROVEMENT_PLAN_V2.md)。新增 28 台 DEMO 教学设备，覆盖 3D 打印、车床/数控、激光、电子、测量及机器人；历史预约和遥测明确标记为模拟样本。
+
 ## 首次运行
 
 需要 Docker Desktop Linux 引擎、Docker Compose；启动脚本需要 Python 3.12 或 PowerShell 7。端口仅绑定本机。
@@ -27,6 +29,7 @@ docker compose --profile demo up -d simulator
 ```powershell
 docker compose exec api alembic upgrade head
 docker compose exec api python -m app.seed
+docker compose exec api python -m app.catalog_seed
 docker compose logs -f api worker simulator
 docker compose down
 ```

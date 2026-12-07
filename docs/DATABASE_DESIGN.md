@@ -116,3 +116,7 @@ PostgreSQL 为 reservations(equipment_id,start_at,end_at,status)、equipment(lab
 
 ### 异常指数
 异常指数 0–100，越高代表越异常。每个传感器根据 direction、baseline、warning_threshold、critical_threshold 和 weight 计算归一化偏离度 d_i∈[0,1]，再计算 weighted mean ×100。超过 critical 得 1；低值异常按方向反算。无有效传感器时返回无数据，不伪造分值。规则版本必须持久化。异常指数与现有健康分方向相反，UI 必须明确标注。
+
+### V2 迁移 004
+
+PostgreSQL equipment 增加 student_access（boolean，默认 true）与 usage_notes（text）；reservations 增加 version（integer，默认 1）与 source（USER/DEMO，默认 USER）。改期和审批/取消等状态变化递增版本，设备行锁与预约行锁协调并发，原有排斥约束仍作最终冲突保证。分析读取 SQL 业务事实和 Mongo 遥测聚合，未引入第四种数据库或静态指标。教学目录及历史 seed 使用稳定资产编号/事件 ID 和仅插入语义实现幂等。

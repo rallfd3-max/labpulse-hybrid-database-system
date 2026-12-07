@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   Alert,
   Button,
@@ -17,21 +17,31 @@ import {
 const ReactECharts = React.lazy(() => import("echarts-for-react"));
 import { api, ApiError, fmt } from "./api";
 
-export function useResource(path: string, refreshMs = 0) {
+export function useResource(path: string | null, refreshMs = 0) {
   const [data, setData] = useState<any>(null),
     [error, setError] = useState<any>(null),
     [loading, setLoading] = useState(true);
+  const currentPath = useRef(path);
+  currentPath.current = path;
   const reload = useCallback(async () => {
+    if (!path) return;
     try {
       setError(null);
-      setData(await api(path));
+      const value = await api(path);
+      if (currentPath.current === path) setData(value);
+      return value;
     } catch (e) {
-      setError(e);
+      if (currentPath.current === path) setError(e);
     } finally {
       setLoading(false);
     }
   }, [path]);
   useEffect(() => {
+    if (!path) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setData(null);
     let active = true;
@@ -253,6 +263,10 @@ export function ActionForm({
   label,
   initial = {},
   danger = false,
+  open: controlledOpen,
+  onOpenChange,
+  trigger = true,
+  description,
 }: {
   title: string;
   fields: Field[];
@@ -260,27 +274,48 @@ export function ActionForm({
   label?: string;
   initial?: any;
   danger?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: boolean;
+  description?: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false),
+  const [internalOpen, setInternalOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [form] = Form.useForm();
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (value: boolean) => {
+    setInternalOpen(value);
+    onOpenChange?.(value);
+  };
+  useEffect(() => {
+    if (open) {
+      form.resetFields();
+      form.setFieldsValue({
+        ...Object.fromEntries(fields.map((f) => [f.name, f.initial])),
+        ...initial,
+      });
+      setError("");
+    }
+  }, [open]);
   const { message } = AntApp.useApp();
   return (
     <>
-      <Button
-        danger={danger}
-        onClick={() => {
-          setOpen(true);
-          setError("");
-          form.setFieldsValue({
-            ...Object.fromEntries(fields.map((f) => [f.name, f.initial])),
-            ...initial,
-          });
-        }}
-      >
-        {label || title}
-      </Button>
+      {trigger && (
+        <Button
+          danger={danger}
+          onClick={() => {
+            setOpen(true);
+            setError("");
+            form.setFieldsValue({
+              ...Object.fromEntries(fields.map((f) => [f.name, f.initial])),
+              ...initial,
+            });
+          }}
+        >
+          {label || title}
+        </Button>
+      )}
       <Modal
         title={title}
         open={open}
@@ -291,6 +326,7 @@ export function ActionForm({
         cancelText="取消"
         destroyOnHidden
       >
+        {description && <div className="form-description">{description}</div>}
         <Form
           form={form}
           layout="vertical"
@@ -349,9 +385,74 @@ export function useAction(reload: () => unknown) {
       message.success("操作成功");
       await reload();
     } catch (e) {
-      message.error(e instanceof ApiError ? e.message : "操作失败");
+      message.error(e instanceof Error ? e.message : "操作失败");
     }
   };
 }
 export const options = (values: string[]) =>
   values.map((value) => ({ value, label: value }));
+
+export function ConfirmAction({
+  label = "停用",
+  title,
+  description,
+  onConfirm,
+  onSuccess,
+  disabled = false,
+}: {
+  label?: string;
+  title: string;
+  description: string;
+  onConfirm: () => Promise<unknown>;
+  onSuccess: () => unknown;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const { message } = AntApp.useApp();
+  return (
+    <>
+      <Button
+        danger
+        disabled={disabled}
+        onClick={() => {
+          setError("");
+          setOpen(true);
+        }}
+      >
+        {disabled ? "已停用" : label}
+      </Button>
+      <Modal
+        title={title}
+        open={open}
+        onCancel={() => {
+          if (!busy) setOpen(false);
+        }}
+        okText="确认停用"
+        cancelText="取消"
+        confirmLoading={busy}
+        okButtonProps={{ danger: true }}
+        onOk={async () => {
+          setBusy(true);
+          setError("");
+          try {
+            await onConfirm();
+            await onSuccess();
+            setOpen(false);
+            message.success("已停用，数据已保存");
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "停用失败，请重试");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p>{description}</p>
+        {error && (
+          <Alert type="error" showIcon message="未能停用" description={error} />
+        )}
+      </Modal>
+    </>
+  );
+}

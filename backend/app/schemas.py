@@ -72,6 +72,8 @@ class EquipmentInput(Input):
     manufacturer: str = Field(default="", max_length=120)
     model: str = Field(default="", max_length=120)
     serial_number: str = Field(default="", max_length=120)
+    student_access: bool = True
+    usage_notes: str = Field(default="", max_length=2000)
     status: Literal["AVAILABLE", "IN_USE", "MAINTENANCE", "OFFLINE", "DISABLED"] = (
         "AVAILABLE"
     )
@@ -93,6 +95,10 @@ class Booking(Input):
         if (self.end_at - self.start_at).total_seconds() > 86400:
             raise ValueError("maximum booking is 24h")
         return self
+
+
+class BookingMove(Booking):
+    expected_version: int = Field(ge=1)
 
 
 class TicketCreate(Input):

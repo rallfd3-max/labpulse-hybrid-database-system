@@ -20,3 +20,7 @@
 
 ## 高级模块实施补充（强制）
 在 Phase 2–4 同步实现 technician_profiles、maintenance_ticket_events、备件库存表、Mongo 多传感器配置与 diagnostic_events、对应 API 和缓存失效；Phase 5 必须新增 /maintenance-center 和 /equipment/:id/health 两个完整页面；Phase 6–7 增加库存并发、工单状态版本、异常指数、根因证据和两个 Playwright E2E。不得将高级模块降级为可选项。
+
+## V2 试用反馈改进（2026-12-07）
+
+双页拖拽、停用反馈、独立分析、28 台学生设备目录及迁移 004 已实现。37 后端 / 9 组件 / 6 浏览器流程与独立新卷安装通过，详见 [改进与验收](IMPROVEMENT_PLAN_V2.md)。原阶段记录为历史基线，V2 结果优先。

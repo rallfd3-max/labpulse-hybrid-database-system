@@ -23,10 +23,10 @@ def main():
     py = suite("pytest.xml")
     vitest = suite("vitest.xml")
     pw = json.loads((evidence / "playwright.json").read_text(encoding="utf-8-sig"))
-    assert py["tests"] >= 33 and not (py["failures"] or py["errors"] or py["skipped"])
-    assert vitest["tests"] == 6 and vitest["failures"] == vitest["errors"] == 0
+    assert py["tests"] >= 37 and not (py["failures"] or py["errors"] or py["skipped"])
+    assert vitest["tests"] == 9 and vitest["failures"] == vitest["errors"] == 0
     assert (
-        pw["stats"]["expected"] == 3
+        pw["stats"]["expected"] == 6
         and pw["stats"]["unexpected"] == 0
         and pw["stats"]["skipped"] == 0
     )
@@ -60,8 +60,8 @@ def main():
         "## 自动化与运行证据",
         "",
         f"- Pytest：{py['tests']} 通过，0 失败/跳过；Windows 与 Docker Linux 均执行，容器 XML 另存。",
-        "- Vitest：6 通过；Playwright Chromium：3 通过（包含工单拖动、领料、诊断复核、采购收货及管理表单）。",
-        "- 独立新数据卷安装：三库 ready UP，10 台设备，每台 1000 条 seed 遥测，登录与前端 200。",
+        f"- Vitest：{vitest['tests']} 通过；Playwright Chromium：{pw['stats']['expected']} 通过（包含双页拖拽、停用反馈、分析、学生目录和原有业务闭环）。",
+        f"- 独立新数据卷安装：三库 ready UP，{fresh['equipment_count']} 台设备（28 台新增教学设备）；原始 seed 设备每台 1000 条遥测，登录与前端 200。",
         "- 实际 Redis/Mongo 停机与恢复通过；队列事件恢复后进入 Mongo。",
         "- npm 与 Python 依赖审计无已报告漏洞；仍存在 TestClient 迁移提示和较大的延迟加载图表包。",
         "",
@@ -136,7 +136,7 @@ def main():
         "- 远程 GitHub Actions 的运行结果另行记录；本文件的通过数量来自本地和 Docker 实测。",
         "- 没有真实硬件、校园 SSO、公网 TLS 或供应商下单；教学模拟和内部采购与其明确区分。",
         "- 单 MAIN 库位；图表模块按需加载后仍约 377 KB gzip，首次登录入口约 257 KB gzip；没有执行长时间稳定性、Firefox 或 Safari 测试。",
-        "- 当前无已知失败的本地自动化用例。",
+        "- V2 详细改进、统计口径和测试证据见 [IMPROVEMENT_PLAN_V2.md](IMPROVEMENT_PLAN_V2.md)。当前无已知失败的本地自动化用例。",
     ]
     (docs / "FINAL_ACCEPTANCE.md").write_text("\n".join(lines) + "\n", encoding="utf8")
     # Boxes denote implementation + referenced inspection, not exhaustive E2E coverage.

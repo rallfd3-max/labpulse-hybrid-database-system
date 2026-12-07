@@ -6,9 +6,9 @@
 
 ## 自动化与运行证据
 
-- Pytest：33 通过，0 失败/跳过；Windows 与 Docker Linux 均执行，容器 XML 另存。
-- Vitest：6 通过；Playwright Chromium：3 通过（包含工单拖动、领料、诊断复核、采购收货及管理表单）。
-- 独立新数据卷安装：三库 ready UP，10 台设备，每台 1000 条 seed 遥测，登录与前端 200。
+- Pytest：37 通过，0 失败/跳过；Windows 与 Docker Linux 均执行，容器 XML 另存。
+- Vitest：9 通过；Playwright Chromium：6 通过（包含双页拖拽、停用反馈、分析、学生目录和原有业务闭环）。
+- 独立新数据卷安装：三库 ready UP，38 台设备（28 台新增教学设备）；原始 seed 设备每台 1000 条遥测，登录与前端 200。
 - 实际 Redis/Mongo 停机与恢复通过；队列事件恢复后进入 Mongo。
 - npm 与 Python 依赖审计无已报告漏洞；仍存在 TestClient 迁移提示和较大的延迟加载图表包。
 
@@ -190,7 +190,7 @@
 ## 未完成、范围限制与用户事项
 
 - 真实课程成员姓名和分工仍需本人填写，未虚构专业团队成员。
-- 远程 GitHub Actions 代码提交 `42c22ee` 已通过，[成功运行 #2](https://github.com/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47787901747)，详见 [CI_STATUS.md](CI_STATUS.md)；本文件测试数量来自本地和 Docker 实测。
+- 远程 GitHub Actions 的运行结果另行记录；本文件的通过数量来自本地和 Docker 实测。
 - 没有真实硬件、校园 SSO、公网 TLS 或供应商下单；教学模拟和内部采购与其明确区分。
 - 单 MAIN 库位；图表模块按需加载后仍约 377 KB gzip，首次登录入口约 257 KB gzip；没有执行长时间稳定性、Firefox 或 Safari 测试。
-- 当前无已知失败的本地自动化用例。
+- V2 详细改进、统计口径和测试证据见 [IMPROVEMENT_PLAN_V2.md](IMPROVEMENT_PLAN_V2.md)。当前无已知失败的本地自动化用例。

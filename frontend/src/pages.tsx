@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -32,8 +32,11 @@ import {
   Field,
   options,
   useAction,
+  ConfirmAction,
 } from "./components";
 import { useAuth } from "./main";
+import ReservationWorkspace from "./ReservationWorkspace";
+import StudentCatalog from "./StudentCatalog";
 
 const statusCol = {
   title: "状态",
@@ -68,6 +71,7 @@ const userFields: Field[] = [
   },
 ];
 export function Dashboard({ analytics = false }: { analytics?: boolean }) {
+  const { user } = useAuth();
   const [range, setRange] = useState("24h");
   const trends = useResource(
     "/dashboard/telemetry-trends?range=" + range,
@@ -77,9 +81,48 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
     devices = useResource("/equipment?page_size=10");
   return (
     <>
+      <div className="overview-hero">
+        <div>
+          <span className="eyebrow">LABPULSE / CAMPUS OPERATIONS</span>
+          <h1>
+            实验室的每一次进展，
+            <br />
+            都清晰可见。
+          </h1>
+          <p>连接共享资源、教学预约与设备运维，让今天的实验有序开始。</p>
+          <Space>
+            <Link to="/equipment">
+              <Button type="primary" size="large">
+                探索设备资源 →
+              </Button>
+            </Link>
+            {user.role !== "TECHNICIAN" && (
+              <Link to="/reservations">
+                <Button size="large">安排实验预约</Button>
+              </Link>
+            )}
+            {user.role === "TECHNICIAN" && (
+              <Link to="/maintenance-center">
+                <Button size="large">进入维修工作台</Button>
+              </Link>
+            )}
+          </Space>
+        </div>
+        <div className="overview-orbit">
+          <i />
+          <i />
+          <span>◈</span>
+          <small>
+            CONNECTED
+            <br />
+            LABORATORIES
+          </small>
+        </div>
+      </div>
       <Heading
-        title={analytics ? "数据分析" : "运营总览"}
-        description="让设备状态、实验室资源与维修进展一目了然。"
+        eyebrow="LIVE OPERATIONS SNAPSHOT"
+        title="运营总览"
+        description="聚焦当前设备状态和待处理事项；历史趋势与效率比较请进入独立的数据分析。"
         extra={
           <Button
             onClick={() => {
@@ -98,7 +141,7 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
               <Metric
                 label="设备资产总数"
                 value={r.data.total_equipment}
-                note="PostgreSQL · 设备档案"
+                note="纳入管理的设备资产"
               />
               <Metric
                 label="运行中的设备"
@@ -108,12 +151,12 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
               <Metric
                 label="开放告警"
                 value={r.data.open_alerts}
-                note="MongoDB · 活动异常"
+                note="需要关注的当前异常"
               />
               <Metric
                 label="待审批预约"
                 value={r.data.pending_reservations}
-                note={`仪表盘缓存 ${r.data.cache}`}
+                note="等待管理员确认的申请"
               />
             </div>
             <Space style={{ marginBottom: 16 }}>
@@ -218,6 +261,15 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
 }
 export function EquipmentPage() {
   const { user } = useAuth();
+  const [params] = useSearchParams();
+  return user.role === "STUDENT" || params.get("view") === "catalog" ? (
+    <StudentCatalog />
+  ) : (
+    <EquipmentAdmin />
+  );
+}
+function EquipmentAdmin() {
+  const { user } = useAuth();
   const [q, setQ] = useState(""),
     [status, setStatus] = useState(""),
     [lab, setLab] = useState(""),
@@ -244,6 +296,19 @@ export function EquipmentPage() {
     { name: "manufacturer", label: "制造商", required: false },
     { name: "model", label: "型号", required: false },
     { name: "serial_number", label: "序列号", required: false },
+    {
+      name: "student_access",
+      label: "向学生开放",
+      type: "boolean",
+      initial: true,
+      required: false,
+    },
+    {
+      name: "usage_notes",
+      label: "教学用途与使用说明",
+      type: "textarea",
+      required: false,
+    },
     { name: "rated_power", label: "额定功率 W", type: "number", initial: 1000 },
     {
       name: "status",
@@ -261,6 +326,16 @@ export function EquipmentPage() {
   ];
   return (
     <>
+      <div className="asset-management-banner">
+        <div>
+          <span className="eyebrow">ASSET LIFECYCLE MANAGEMENT</span>
+          <h2>设备资产工作台</h2>
+          <p>统一资产档案、学生开放范围与运行健康，让设备管理有据可查。</p>
+        </div>
+        <Link to="/equipment?view=catalog">
+          <Button size="large">浏览教学资源 →</Button>
+        </Link>
+      </div>
       <Heading
         title="设备资产"
         description="管理设备全生命周期，连接每一份资产与运行数据。"
@@ -384,16 +459,15 @@ export function EquipmentPage() {
                             r.reload();
                           }}
                         />
-                        <Popconfirm
-                          title="确认停用设备？"
+                        <ConfirmAction
+                          title={"停用设备 · " + e.name}
+                          description="停用后将停止接收新预约，资产与历史记录保留。有未结束的预约时系统会阻止本次操作，请先处理相关预约。"
+                          disabled={e.status === "DISABLED"}
                           onConfirm={() =>
-                            action(() =>
-                              api("/equipment/" + e.id, { method: "DELETE" }),
-                            )
+                            api("/equipment/" + e.id, { method: "DELETE" })
                           }
-                        >
-                          <Button danger>停用</Button>
-                        </Popconfirm>
+                          onSuccess={r.reload}
+                        />
                       </>
                     )}
                   </Space>
@@ -527,211 +601,7 @@ export function EquipmentDetail({
   );
 }
 export function Reservations() {
-  const { user } = useAuth();
-  const [eq, setEq] = useState(""),
-    [month, setMonth] = useState(dayjs()),
-    [view, setView] = useState("week"),
-    [page, setPage] = useState(1);
-  const devices = useResource("/equipment?page_size=100");
-  const r = useResource("/reservations?page=" + page),
-    availability = useResource(
-      `/equipment/${eq || "none"}/availability?from=${encodeURIComponent(month.startOf(view === "week" ? "week" : "month").toISOString())}&to=${encodeURIComponent(month.endOf(view === "week" ? "week" : "month").toISOString())}`,
-    );
-  const action = useAction(() => {
-    r.reload();
-    availability.reload();
-  });
-  const fields: Field[] = [
-    {
-      name: "equipment_id",
-      label: "设备",
-      type: "select",
-      options: devices.data?.data.map((e: any) => ({
-        label: e.name + " · " + e.asset_code,
-        value: e.id,
-      })),
-    },
-    { name: "start_at", label: "开始时间", type: "datetime-local" },
-    { name: "end_at", label: "结束时间", type: "datetime-local" },
-    { name: "purpose", label: "使用目的", type: "textarea" },
-  ];
-  return (
-    <>
-      <Heading
-        title="设备预约"
-        description="半开区间预约 · 数据库约束保障冲突控制 · 实验室默认开放 08:00–22:00"
-        extra={
-          <ActionForm
-            title="申请预约"
-            fields={fields}
-            initial={{ equipment_id: eq || undefined }}
-            onSubmit={async (v) => {
-              await post(
-                "/reservations",
-                {
-                  ...v,
-                  start_at: new Date(v.start_at).toISOString(),
-                  end_at: new Date(v.end_at).toISOString(),
-                },
-                true,
-              );
-              r.reload();
-              availability.reload();
-            }}
-          />
-        }
-      />
-      <Card
-        title="设备占用日历"
-        extra={
-          <Select
-            style={{ width: 240 }}
-            placeholder="选择设备查看可用时段"
-            options={devices.data?.data.map((e: any) => ({
-              label: e.name,
-              value: e.id,
-            }))}
-            onChange={setEq}
-          />
-        }
-      >
-        {!eq ? (
-          <Empty description="选择设备查看占用；空白时段可申请" />
-        ) : (
-          <State resource={availability}>
-            <Space style={{ marginBottom: 20 }}>
-              <Button
-                onClick={() =>
-                  setMonth(
-                    month.subtract(1, view === "week" ? "week" : "month"),
-                  )
-                }
-              >
-                上一{view === "week" ? "周" : "月"}
-              </Button>
-              <DatePicker
-                value={month}
-                onChange={(v) => {
-                  if (v) setMonth(v);
-                }}
-              />
-              <Button
-                onClick={() =>
-                  setMonth(month.add(1, view === "week" ? "week" : "month"))
-                }
-              >
-                下一{view === "week" ? "周" : "月"}
-              </Button>
-              <Select
-                value={view}
-                onChange={setView}
-                options={[
-                  { label: "周视图", value: "week" },
-                  { label: "月视图", value: "month" },
-                ]}
-              />
-            </Space>
-            {view === "week" ? (
-              <div className="week-calendar">
-                {Array.from({ length: 7 }, (_, i) =>
-                  month.startOf("week").add(i, "day"),
-                ).map((d) => (
-                  <div className="week-day" key={d.toISOString()}>
-                    <b>{d.format("MM-DD ddd")}</b>
-                    {availability.data?.occupied
-                      .filter((x: any) => dayjs(x.start_at).isSame(d, "day"))
-                      .map((x: any) => (
-                        <div className="booking-slot" key={x.start_at}>
-                          {dayjs(x.start_at).format("HH:mm")}–
-                          {dayjs(x.end_at).format("HH:mm")}
-                          <Status value={x.status} />
-                        </div>
-                      ))}
-                    {!availability.data?.occupied.some((x: any) =>
-                      dayjs(x.start_at).isSame(d, "day"),
-                    ) && <p className="muted small">暂无占用 · 可申请</p>}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <Calendar
-                value={month}
-                onChange={setMonth}
-                cellRender={(d, info) =>
-                  info.type === "date" ? (
-                    <div>
-                      {availability.data?.occupied
-                        .filter((x: any) => dayjs(x.start_at).isSame(d, "day"))
-                        .map((x: any) => (
-                          <Tag key={x.start_at} color="blue">
-                            {dayjs(x.start_at).format("HH:mm")}–
-                            {dayjs(x.end_at).format("HH:mm")} 占用
-                          </Tag>
-                        ))}
-                    </div>
-                  ) : null
-                }
-              />
-            )}
-          </State>
-        )}
-      </Card>
-      <Card title={user.role === "ADMIN" ? "全部预约申请" : "我的预约"}>
-        <State resource={r}>
-          <Table
-            rowKey="id"
-            dataSource={r.data?.data}
-            pagination={{
-              current: page,
-              total: r.data?.pagination.total,
-              onChange: setPage,
-              pageSize: 20,
-            }}
-            columns={[
-              {
-                title: "设备",
-                dataIndex: "equipment_id",
-                render: (id: string) =>
-                  devices.data?.data.find((e: any) => e.id === id)?.name || id,
-              },
-              { title: "开始", dataIndex: "start_at", render: date },
-              { title: "结束", dataIndex: "end_at", render: date },
-              { title: "目的", dataIndex: "purpose" },
-              statusCol,
-              {
-                title: "操作",
-                render: (_: any, x: any) => (
-                  <Space>
-                    {user.role === "ADMIN" &&
-                      x.status === "PENDING" &&
-                      ["approve", "reject"].map((a) => (
-                        <Button
-                          key={a}
-                          onClick={() =>
-                            action(() => post(`/reservations/${x.id}/${a}`))
-                          }
-                        >
-                          {a === "approve" ? "批准" : "拒绝"}
-                        </Button>
-                      ))}
-                    {["PENDING", "APPROVED"].includes(x.status) && (
-                      <Button
-                        onClick={() =>
-                          action(() => post(`/reservations/${x.id}/cancel`))
-                        }
-                      >
-                        取消
-                      </Button>
-                    )}
-                  </Space>
-                ),
-              },
-            ]}
-          />
-        </State>
-      </Card>
-    </>
-  );
+  return <ReservationWorkspace />;
 }
 export function Alerts() {
   const [severity, setSeverity] = useState(""),
@@ -1056,16 +926,24 @@ export function AdminPage({ type }: { type: "labs" | "users" }) {
                         }}
                       />
                     )}
-                    <Popconfirm
-                      title="确认停用？"
-                      onConfirm={() =>
-                        action(() =>
-                          api("/" + type + "/" + x.id, { method: "DELETE" }),
-                        )
+                    <ConfirmAction
+                      title={
+                        "停用" +
+                        (type === "labs" ? "实验室" : "用户") +
+                        " · " +
+                        (x.name || x.display_name)
                       }
-                    >
-                      <Button danger>停用</Button>
-                    </Popconfirm>
+                      description={
+                        type === "labs"
+                          ? "停用实验室后停止接受新预约；如仍有关联的在用设备，请先处理或迁移这些设备。"
+                          : "停用后该用户将不能登录，历史操作与预约记录会保留。"
+                      }
+                      disabled={!x.is_active}
+                      onConfirm={() =>
+                        api("/" + type + "/" + x.id, { method: "DELETE" })
+                      }
+                      onSuccess={r.reload}
+                    />
                   </Space>
                 ),
               },

@@ -1,5 +1,13 @@
 # 测试报告（2026-12-07，持续更新）
 
+## V2 最新回归
+
+本轮本地 Windows **37 passed**（33.32s），Docker Linux **37 passed**（10.02s），Vitest **9 passed**，Playwright Chromium **6 passed**（56.30s），均无失败/跳过。TypeScript/Vite 和 Docker 构建成功。独立新卷安装 **PASS**：38 台设备、三库 UP、登录/网页 200。结果和边界以 [V2 改进文档](IMPROVEMENT_PLAN_V2.md) 为准；下述 33/6/3 项是前一交付基线，性能/故障注入沿用原次实测，未冒称本轮重新测试。
+
+新增覆盖：预约改期并发版本/权限/审批/数据库冲突回滚、设备编辑与停用保护、教学目录幂等/隐私、真实分析时长/热力图/能耗口径、模拟器功率适配、停用持久反馈、工单手柄和整卡拖动、预约网格拖选/改期、分析筛选/CSV 与学生目录。保留全部旧测试。
+
+本轮发现并修复：整卡中心位于链接时原生拖放被拦截，统一补充 Pointer Events；下拉框测试定位改为用户点击的外层控件；UTC 查询参数的 + 号需 URL 编码；全新安装验证的资产编号更正为 LP-0001。部署阶段曾因两条 Compose 重建重叠导致容器测试未启动，已串行重启并完整复测 37 项，不将该失败算作通过。
+
 ## 环境
 
 远程 GitHub Actions 也已通过：代码 `42c22ee`，[运行 #2](https://github.com/rallfd3-max/labpulse-hybrid-database-system/actions/runs/47787901747)，包含 Pytest、Vitest、构建、审计、迁移/seed 和 Playwright。后续纯文档提交不重复触发软件测试，详见 CI_STATUS.md。

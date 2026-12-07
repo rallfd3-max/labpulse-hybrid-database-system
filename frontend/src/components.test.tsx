@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { App } from "antd";
-import { State, ActionForm, Chart, Status } from "./components";
+import { State, ActionForm, Chart, Status, ConfirmAction } from "./components";
 vi.mock("echarts-for-react", () => ({
   default: () => <div data-testid="chart" />,
 }));
@@ -54,6 +54,74 @@ describe("resource states", () => {
   it("has textual status in addition to color", () => {
     render(<Status value="CRITICAL" />);
     expect(screen.getByText("CRITICAL")).toBeVisible();
+  });
+});
+
+describe("停用操作反馈", () => {
+  it("业务拒绝时保留弹窗和原因，重试成功后刷新", async () => {
+    const request = vi
+        .fn()
+        .mockRejectedValueOnce(new Error("设备有尚未结束的有效预约"))
+        .mockResolvedValueOnce({ status: "DISABLED" }),
+      reload = vi.fn();
+    render(
+      <App>
+        <ConfirmAction
+          title="停用测试设备"
+          description="保留历史记录"
+          onConfirm={request}
+          onSuccess={reload}
+        />
+      </App>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /停\s*用/ }));
+    fireEvent.click(screen.getByRole("button", { name: "确认停用" }));
+    await waitFor(() =>
+      expect(screen.getByText("设备有尚未结束的有效预约")).toBeVisible(),
+    );
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(reload).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "确认停用" }));
+    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+  it("已停用状态不重复提交", () => {
+    const request = vi.fn();
+    render(
+      <App>
+        <ConfirmAction
+          title="停用"
+          description="test"
+          disabled
+          onConfirm={request}
+          onSuccess={() => {}}
+        />
+      </App>,
+    );
+    expect(screen.getByRole("button", { name: "已停用" })).toBeDisabled();
+    expect(request).not.toHaveBeenCalled();
+  });
+  it("拖动触发的受控表单可直接显示必填项", async () => {
+    render(
+      <App>
+        <ActionForm
+          title="指派任务"
+          open
+          trigger={false}
+          fields={[
+            {
+              name: "assignee_id",
+              label: "维修人员",
+              type: "select",
+              options: [],
+            },
+          ]}
+          onSubmit={vi.fn()}
+        />
+      </App>,
+    );
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+    expect(screen.getByLabelText("维修人员")).toBeVisible();
   });
 });
 describe("real action form", () => {

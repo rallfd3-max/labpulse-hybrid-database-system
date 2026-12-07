@@ -41,6 +41,7 @@ jobs:
       - run: |
           python -m alembic upgrade head
           python -m app.seed
+          python -m app.catalog_seed
           python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/labpulse-api.log 2>&1 &
           python -m app.worker > /tmp/labpulse-worker.log 2>&1 &
         working-directory: backend

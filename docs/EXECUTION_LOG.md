@@ -1,5 +1,17 @@
 # Codex 执行日志
 
+## 2026-12-07 V2 试用反馈实现与验收
+
+- 用户确认工单看板和预约日历均需修复拖拽。本轮落实双页 Pointer Events、必填状态表单、预约 PATCH 版本/权限/冲突事务、中文停用确认和持久错误；设备编辑停用同样防止绕过预约保护。
+- 独立 Analytics API/页面实现 7/30/90 天、实验室、等长周期对比、热力图、设备排行、健康/异常/维修、遥测与估算能耗、CSV；口径及模拟边界可见，无随机图表。
+- 迁移 004 增加 student_access/usage_notes、预约 version/source；幂等目录新增 28 台、6 类学生教学资源，224 条 DEMO 历史与 2688 条 SIMULATED 样本。学生卡片目录/分类搜索/预约入口及总览视觉已部署。
+- Windows `./scripts/dev-backend.ps1 test`：37 passed / 33.32s；Docker 隔离 `python -m pytest -q`：37 passed / 10.02s；`npm test`：9 passed；`npm run build` 与 Docker 构建成功；`npm run e2e -- --reporter=list,json`：6 passed / 56.30s，无跳过。
+- `.venv/Scripts/python.exe scripts/fresh_install_check.py`：独立 labpulse-acceptance 新卷 PASS，38 设备/三库 UP/登录与前端 200，生产演示卷未清理。
+- 首次浏览器测试发现整卡原生拖放受链接干扰，已补充整卡 Pointer Events；分析下拉框测试定位落在隐藏输入层，改为点击可见外层并复测。早期组件动画等待、URL 中 + 编码与新卷资产编号均已更正；保留原断言。一次并行 Compose 重建使容器测试无法启动，串行部署后完整复测通过。
+- 模拟器正常功率已按设备额定功率缩放，新增回归覆盖 60/400/7500W。验收暂停模拟器产生的 38 条合成离线工单在恢复心跳后经正常版本化 API 逐步确认关闭，全部审计注明软件教学恢复，无真实硬件维修；未删除记录。E2E-/UI- 资产仅从学生发现页隐藏。
+- API、Worker、模拟器、前端及三库现运行；截图人工查看，学生目录 38 台可预约。详情与证据见 IMPROVEMENT_PLAN_V2.md、TEST_REPORT.md。图表包警告、TestClient 弃用提示、真实硬件/SSO/长时稳定性范围限制保留。
+- 下一步：提交源代码并确认远程 CI；刷新源码包。旧阶段记录保留为历史，V2 最新证据优先。
+
 ## 2026-12-07 GitHub 与最终交付检查
 - main 已推送实现提交 9073cb2、验收修复 bedb4f0、交付整理 42c22ee。
 - GitHub Actions #1 / #2 均 completed / success，最新代码 CI 证据见 CI_STATUS.md 和 evidence/github-ci.json。

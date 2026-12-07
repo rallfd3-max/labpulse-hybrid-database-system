@@ -266,10 +266,11 @@ test("学生直接访问高级页面被保护；设备搜索和移动布局可�
   await page.goto("/maintenance-center");
   await expect(page.getByText("无权限访问")).toBeVisible();
   await page.goto("/equipment");
+  await page.getByRole("switch").click();
   await page.getByRole("searchbox", { name: "搜索设备" }).fill("LP-0001");
   await page.getByRole("searchbox", { name: "搜索设备" }).press("Enter");
   await expect(
-    page.getByRole("row").filter({ hasText: "LP-0001" }),
+    page.locator(".equipment-resource-card").filter({ hasText: "LP-0001" }),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("aside nav .anticon").first()).toBeVisible();
